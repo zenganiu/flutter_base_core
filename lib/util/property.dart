@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -10,23 +9,23 @@ mixin DProperty {
   /// 是否是调试模式
   bool get isDebug => kDebugMode;
 
-  /// 是否是调试模式
+  /// 是否是发布模式
   bool get isRelease => kReleaseMode;
 
   /// 是否web
   bool get isWeb => kIsWeb;
 
-  /// 是否iOS平台
-  bool get isIOS => Platform.isIOS;
+  /// 是否运行在iOS平台(含移动浏览器)
+  bool get isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// 是否Android平台
-  bool get isAndroid => Platform.isAndroid;
+  /// 是否运行在Android平台(含移动浏览器)
+  bool get isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
-  /// 是否MacOS平台
-  bool get isMacOS => Platform.isMacOS;
+  /// 是否运行在MacOS平台(含桌面浏览器)
+  bool get isMacOS => defaultTargetPlatform == TargetPlatform.macOS;
 
-  /// 是否Windows平台
-  bool get isWindows => Platform.isWindows;
+  /// 是否运行在Windows平台(含桌面浏览器)
+  bool get isWindows => defaultTargetPlatform == TargetPlatform.windows;
 
   /// 是否移动端 iOS/Android
   bool get isMobile => isAndroid || isIOS;

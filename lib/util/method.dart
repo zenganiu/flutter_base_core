@@ -1,5 +1,4 @@
 import 'dart:convert' as convert;
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -7,9 +6,13 @@ import 'package:flutter_base_core/extension/ex_date.dart';
 import 'package:flutter_base_core/extension/ex_string.dart';
 import 'package:intl/intl.dart';
 
+import 'exit_stub.dart' if (dart.library.io) 'dart:io';
+
 /// 通用工具方法集合
 mixin DMethod {
   /// 强制退出应用
+  ///
+  /// Web 平台为空实现(浏览器无法主动退出),仅 native 生效
   void forceExitApp() => exit(0);
 
   /// 对象转换为json字符串
