@@ -17,8 +17,8 @@ class DInkWellView extends StatelessWidget {
   /// highlightColor
   final Color highlightColor;
 
-  /// backColor
-  final Color backColor = Colors.transparent;
+  /// 背景色(作用于水波纹表面),默认透明
+  final Color backColor;
 
   /// width
   final double? width;
@@ -34,18 +34,16 @@ class DInkWellView extends StatelessWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(0)),
     this.splashColor = const Color(0xffeeeeee),
     this.highlightColor = const Color(0xffeeeeee),
+    this.backColor = Colors.transparent,
     this.width,
     this.height,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-      ),
       child: Stack(
         children: [
           child,

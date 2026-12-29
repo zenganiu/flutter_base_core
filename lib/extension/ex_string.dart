@@ -74,9 +74,9 @@ extension DExString on String {
     return sb.toString();
   }
 
-  /// 移除所有空格
+  /// 移除字符串中的所有空白字符(空格、制表符、换行等),不受位置影响
   String get dTrimAll {
-    return replaceAll(RegExp(r"\s+\b|\b\s"), "");
+    return replaceAll(RegExp(r'\s'), '');
   }
 
   /// 正则判断

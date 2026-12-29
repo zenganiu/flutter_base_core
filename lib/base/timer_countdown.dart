@@ -23,40 +23,40 @@ class DTimerCountdown {
   DOnTimerCountdownCallback? _onTimerCountdownCallback;
 
   /// 初始化
+  ///
+  /// [interval] 倒计时间隔,单位毫秒,<=0 时自动钳制为 1000ms
+  /// [totalTime] 倒计时总时长,单位毫秒,<=0 时为 0(需后续通过 [setTotalTime] 设置)
   DTimerCountdown({
     int interval = Duration.millisecondsPerSecond,
     int totalTime = 0,
-  })  : _interval = interval,
-        _totalTime = totalTime;
+  })  : _interval = interval > 0 ? interval : Duration.millisecondsPerSecond,
+        _totalTime = totalTime > 0 ? totalTime : 0;
 
   /// 设置Timer间隔
   ///
-  /// [interval] 间隔,单位毫秒,小于0将默认1秒
+  /// [interval] 间隔,单位毫秒;<=0 时自动钳制为 1000ms,不抛异常
   void setDuration(int interval) {
-    assert(interval > 0, '间隔应该大于0');
-    if (interval <= 0) interval = Duration.millisecondsPerSecond;
-    _interval = interval;
+    _interval = interval > 0 ? interval : Duration.millisecondsPerSecond;
   }
 
   /// 设置Timer间隔
   ///
-  /// [interval] 间隔,单位秒,小于0将默认1秒
+  /// [interval] 间隔,单位秒;<=0 时自动钳制为 1 秒
   void setDurationFromSecond(int interval) {
     setDuration(interval * 1000);
   }
 
   /// 设置倒计时
   ///
-  /// [totalTime] 总时间,单位毫秒,
+  /// [totalTime] 总时间,单位毫秒;<=0 时忽略本次设置,保留原有值
   void setTotalTime(int totalTime) {
-    assert(totalTime > 0, '总时间应该大于0');
     if (totalTime <= 0) return;
     _totalTime = totalTime;
   }
 
   /// 设置倒计时
   ///
-  /// [totalTime] 总时间,单位秒,
+  /// [totalTime] 总时间,单位秒;<=0 时忽略本次设置
   void setTotalTimeWithSecond(int totalTime) {
     setTotalTime(totalTime * 1000);
   }

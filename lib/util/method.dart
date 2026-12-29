@@ -8,6 +8,9 @@ import 'package:intl/intl.dart';
 
 import 'exit_stub.dart' if (dart.library.io) 'dart:io';
 
+/// 全局共享的随机数生成器,避免每次调用新建实例导致同毫秒内取值重复
+final _rng = Random();
+
 /// 通用工具方法集合
 mixin DMethod {
   /// 强制退出应用
@@ -63,8 +66,11 @@ mixin DMethod {
 
   /// 格式化时间
   ///
-  /// 支持传入 [DateTime]、毫秒级时间戳(int)或可解析的时间字符串，
+  /// 支持传入 [DateTime]、时间戳(int)或可解析的时间字符串,
   /// 无法识别时返回传入值的字符串形式
+  ///
+  /// int 类型入参会自动区分秒级与毫秒级时间戳(现实中秒级约 1.7e9、
+  /// 毫秒级约 1.7e12,二者在 1e11 处无实际交集),无需调用方关心单位
   ///
   /// [dateTime] 待格式化的时间
   /// [pattern] 格式化模式，默认 'yyyy-MM-dd HH:mm:ss'
@@ -78,7 +84,10 @@ mixin DMethod {
     } else if (dateTime is DateTime) {
       return dateTime.dFormat(pattern: pattern);
     } else if (dateTime is int) {
-      final date = DateTime.fromMillisecondsSinceEpoch(dateTime);
+      final ts = dateTime;
+      // 绝对值小于 1e11 视为秒级时间戳,其余视为毫秒级
+      final ms = ts.abs() < 100000000000 ? ts * 1000 : ts;
+      final date = DateTime.fromMillisecondsSinceEpoch(ms);
       return date.dFormat(pattern: pattern);
     }
     return fm;
@@ -86,13 +95,14 @@ mixin DMethod {
 
   /// 获取指定闭区间内的随机整数
   ///
-  /// 结果包含 [min] 和 [max]
+  /// 结果包含 [min] 和 [max];若二者顺序颠倒会自动交换,不抛异常
   ///
   /// [min] 最小值
   /// [max] 最大值
   static int randomInRange(int min, int max) {
-    final random = Random();
-    return min + random.nextInt(max - min + 1);
+    final lo = min <= max ? min : max;
+    final hi = min <= max ? max : min;
+    return lo + _rng.nextInt(hi - lo + 1);
   }
 
   /// 获取指定闭区间内的随机整数的字符串形式

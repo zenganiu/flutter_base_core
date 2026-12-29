@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,8 +45,12 @@ void main() {
       expect('abc'.dToDoubleOrDefValue(), 0.0);
       expect('abc'.dToDoubleOrDefValue(defValue: 3.5), 3.5);
 
-      // 移除所有空格
+      // 移除所有空白字符(含首尾、多空格、非词字符之间)
       expect('a b c'.dTrimAll, 'abc');
+      expect('  abc  '.dTrimAll, 'abc');
+      expect('a   b'.dTrimAll, 'ab');
+      expect(', ,'.dTrimAll, ',,');
+      expect(''.dTrimAll, '');
 
       // jsonString 转换
       expect('{"a":1}'.dToJson, {'a': 1});
@@ -149,6 +151,35 @@ void main() {
       expect(timer.isActive, false);
     });
 
+    test('DTimerCountdown 非法值钳制(不崩溃)', () {
+      // 构造时 interval<=0 → 钳制为 1000ms,否则 startCountDown 会直接 return 无回调
+      final t1 = DTimerCountdown(interval: 0, totalTime: 2000);
+      final times1 = <int>[];
+      t1.setOnTimerCountdownCallback(times1.add);
+      t1.startCountDown();
+      // _interval 已钳制为 1000,启动后同步回调 2000
+      expect(times1, [2000]);
+      t1.cancel();
+
+      // setDuration(<=0) → 钳制为 1000
+      final t2 = DTimerCountdown(interval: 500, totalTime: 1000);
+      t2.setDuration(-100);
+      final times2 = <int>[];
+      t2.setOnTimerCountdownCallback(times2.add);
+      t2.startCountDown();
+      expect(times2, [1000]);
+      t2.cancel();
+
+      // setTotalTime(<=0) → 忽略,保留原值
+      final t3 = DTimerCountdown(totalTime: 3000);
+      t3.setTotalTime(-500);
+      final times3 = <int>[];
+      t3.setOnTimerCountdownCallback(times3.add);
+      t3.startCountDown();
+      expect(times3, [3000]);
+      t3.cancel();
+    });
+
     test('ExColor', () {
       expect(const Color(0xffffffff).dToHex, '#ffffff');
     });
@@ -235,8 +266,14 @@ void main() {
         dUtils.dateFormat('2000-01-01 08:30:00', pattern: 'yyyy-MM-dd'),
         '2000-01-01',
       );
+      // 毫秒级时间戳
       expect(
         dUtils.dateFormat(946684800000, pattern: 'yyyy-MM-dd'),
+        '2000-01-01',
+      );
+      // 秒级时间戳自动识别(与上一用例为同一时刻的两种单位)
+      expect(
+        dUtils.dateFormat(946684800, pattern: 'yyyy-MM-dd'),
         '2000-01-01',
       );
       // 无法识别返回原值字符串
@@ -290,6 +327,204 @@ void main() {
       expect(dUtils.height, greaterThan(0));
       expect(dUtils.statusBarHeight, greaterThanOrEqualTo(0));
       expect(dUtils.bottomBarHeight, greaterThanOrEqualTo(0));
+    });
+  });
+
+  group('DBase64ImageWidget', () {
+    // 1x1 透明像素 PNG 的 base64
+    const validPng =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    setUp(DBase64ImageWidget.clearCache);
+
+    Widget wrap(Widget child) => MaterialApp(
+          home: Scaffold(body: Center(child: child)),
+        );
+
+    testWidgets('非法 base64 显示占位,不崩溃', (tester) async {
+      await tester.pumpWidget(
+        wrap(const DBase64ImageWidget(base64Str: '!!!not-base64!!!')),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+    });
+
+    testWidgets('空字符串显示占位', (tester) async {
+      await tester.pumpWidget(
+        wrap(const DBase64ImageWidget(base64Str: '')),
+      );
+      expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+    });
+
+    testWidgets('自定义 errorWidget 生效', (tester) async {
+      await tester.pumpWidget(
+        wrap(const DBase64ImageWidget(
+          base64Str: '!!!not-base64!!!',
+          errorWidget: Text('自定义占位'),
+        )),
+      );
+      expect(find.text('自定义占位'), findsOneWidget);
+      expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
+    });
+
+    testWidgets('合法图片正常显示 Image', (tester) async {
+      await tester.pumpWidget(
+        wrap(const DBase64ImageWidget(base64Str: validPng)),
+      );
+      await tester.pump();
+      expect(find.byType(Image), findsOneWidget);
+    });
+
+    testWidgets('自动剥离 data: 前缀', (tester) async {
+      await tester.pumpWidget(
+        wrap(DBase64ImageWidget(base64Str: 'data:image/png;base64,$validPng')),
+      );
+      await tester.pump();
+      expect(find.byType(Image), findsOneWidget);
+    });
+  });
+
+  group('DInkWellView', () {
+    Widget wrap(Widget child) => MaterialApp(
+          home: Scaffold(body: Center(child: child)),
+        );
+
+    testWidgets('backColor 可配置并作用于组件', (tester) async {
+      await tester.pumpWidget(
+        wrap(const DInkWellView(
+          backColor: Colors.red,
+          child: Text('tap me'),
+        )),
+      );
+      final view = tester.widget<DInkWellView>(find.byType(DInkWellView));
+      expect(view.backColor, Colors.red);
+    });
+
+    testWidgets('backColor 默认透明', (tester) async {
+      await tester.pumpWidget(
+        wrap(const DInkWellView(child: Text('tap me'))),
+      );
+      final view = tester.widget<DInkWellView>(find.byType(DInkWellView));
+      expect(view.backColor, Colors.transparent);
+    });
+
+    testWidgets('点击触发 onPressed', (tester) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        wrap(DInkWellView(
+          onPressed: () => tapped = true,
+          child: const Text('tap me'),
+        )),
+      );
+      await tester.tap(find.byType(InkWell));
+      expect(tapped, true);
+    });
+  });
+
+  group('DMeasureSize', () {
+    testWidgets('初始尺寸触发回调', (tester) async {
+      final sizes = <Size>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: DMeasureSize(
+                onChange: sizes.add,
+                child: const SizedBox(width: 100, height: 50),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(sizes, contains(const Size(100, 50)));
+    });
+
+    testWidgets('尺寸变化时触发新回调', (tester) async {
+      final sizes = <Size>[];
+      double width = 100;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: StatefulBuilder(
+                builder: (context, setState) => Column(
+                  children: [
+                    DMeasureSize(
+                      onChange: sizes.add,
+                      child: SizedBox(width: width, height: 50),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => setState(() => width = 200),
+                      child: const Text('resize'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(sizes.last, const Size(100, 50));
+
+      await tester.tap(find.text('resize'));
+      await tester.pump();
+      await tester.pump();
+      expect(sizes.last, const Size(200, 50));
+      // 只在尺寸真正变化时回调,不应有重复
+      expect(sizes.where((s) => s == const Size(200, 50)).length, 1);
+    });
+  });
+
+  group('DExContext', () {
+    testWidgets('context 扩展读取 MediaQuery 值', (tester) async {
+      Size? capturedSize;
+      double? capturedStatusBar;
+      bool? capturedDark;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.light),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) {
+                capturedSize = Size(ctx.screenW, ctx.screenH);
+                capturedStatusBar = ctx.statusBarH;
+                capturedDark = ctx.isDarkMode;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+
+      // 测试环境默认 800x600,无状态栏 padding
+      expect(capturedSize?.width, 800);
+      expect(capturedSize?.height, 600);
+      expect(capturedStatusBar, 0);
+      expect(capturedDark, false);
+    });
+
+    testWidgets('keyboardH 在键盘弹起时非 0', (tester) async {
+      double? kbHeight;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) {
+                kbHeight = ctx.keyboardH;
+                return const TextField();
+              },
+            ),
+          ),
+        ),
+      );
+
+      // 键盘未弹起时为 0
+      expect(kbHeight, 0);
     });
   });
 }

@@ -1,47 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:flutter/rendering.dart';
 
 /// 测量子组件大小
-class DMeasureSize extends StatefulWidget {
-  /// 子组件
-  final Widget child;
-
-  /// 回调函数
+///
+/// 在 layout 阶段检测尺寸变化,仅当大小真正改变时才触发 [onChange] 回调,
+/// 不会在每次 build 时无谓地注册帧回调
+class DMeasureSize extends SingleChildRenderObjectWidget {
+  /// 大小变化时的回调
   final void Function(Size) onChange;
 
-  /// 初始化
   const DMeasureSize({
     super.key,
     required this.onChange,
-    required this.child,
-  });
+    required Widget child,
+  }) : super(child: child);
 
   @override
-  State<DMeasureSize> createState() => _DMeasureSizeState();
+  RenderObject createRenderObject(BuildContext context) =>
+      _MeasureSizeRenderBox(onChange);
+
+  @override
+  void updateRenderObject(
+      BuildContext context, RenderProxyBox renderObject) {
+    (renderObject as _MeasureSizeRenderBox).onChange = onChange;
+  }
 }
 
-class _DMeasureSizeState extends State<DMeasureSize> {
-  final widgetKey = GlobalKey();
+class _MeasureSizeRenderBox extends RenderProxyBox {
+  void Function(Size) onChange;
+  Size? _oldSize;
 
-  Size? oldSize;
+  _MeasureSizeRenderBox(this.onChange);
 
   @override
-  Widget build(BuildContext context) {
-    SchedulerBinding.instance.addPostFrameCallback(postFrameCallback);
-    return Container(
-      key: widgetKey,
-      child: widget.child,
-    );
-  }
-
-  void postFrameCallback(_) {
-    final context = widgetKey.currentContext;
-    if (context == null) return;
-
-    final newSize = context.size;
-    if (oldSize == newSize || newSize == null) return;
-
-    oldSize = newSize;
-    widget.onChange(newSize);
+  void performLayout() {
+    super.performLayout();
+    // 仅当尺寸真正变化时才调度一次帧末回调,避免 build 频繁触发
+    if (size != _oldSize) {
+      _oldSize = size;
+      // 延迟到帧末回调,避免在 layout 阶段直接触发 setState 等操作
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        onChange(size);
+      });
+    }
   }
 }
