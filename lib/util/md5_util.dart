@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 /// MD5 工具类
-class MD5Util {
+class DMd5Util {
   /// 计算字符串的 MD5,返回32位小写十六进制字符串
   static String hash(String input) {
     return md5.convert(utf8.encode(input)).toString();

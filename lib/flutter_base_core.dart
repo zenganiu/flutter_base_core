@@ -6,6 +6,8 @@ export 'base/timer_format.dart';
 export 'base/app_exception.dart';
 
 export 'util/util.dart';
+export 'util/method.dart';
+export 'util/md5_util.dart';
 
 export 'extension/ex_color.dart';
 export 'extension/ex_date.dart';

@@ -23,7 +23,7 @@ extension DExString on String {
 
   /// md5加密
   String get dToMD5 {
-    return MD5Util.hash(this);
+    return DMd5Util.hash(this);
   }
 
   /// 转为int
@@ -118,7 +118,7 @@ extension DExString on String {
   }
 
   /// jsonString转换为对象
-  dynamic get dToJson => DUtils.jsonDecode(this);
+  dynamic get dToJson => dUtils.jsonDecode(this);
 
   /// 转化成DateTime
   DateTime? get dToDateTime => DateTime.tryParse(this);

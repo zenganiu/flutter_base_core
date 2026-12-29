@@ -18,7 +18,7 @@ enum DTimerFormat {
   hourMinuteSecondMilliseconds
 }
 
-extension ExDTimerFormat on DTimerFormat {
+extension DExTimerFormat on DTimerFormat {
   /// 倒计时输出格式化
   /// [millisUntilFinished] 计时毫秒数
   String format(int millisUntilFinished) {

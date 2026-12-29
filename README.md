@@ -22,22 +22,20 @@ dependencies:
 // 导入
 import 'package:flutter_base_core/flutter_base_core.dart';
 
-DUtils.width // 屏幕宽度
-DUtils.height // 屏幕高度
-DUtils.pixelRatio // 像素密度
-DUtils.statusBarHeight // 顶部状态栏高度
-DUtils.bottomBarHeight // 底部安全区域高度
-DUtils.isDebug // 是否是调试模式
-DUtils.isProfile // 是否是性能模式
-DUtils.isRelease // 是否是正式模式
-DUtils.isIOS // 是否iOS平台
-DUtils.isAndroid // 是否Android平台
-DUtils.isMacOS // 是否MacOS平台
-DUtils.isWindows // 是否Windows平台
-DUtils.isPlatformDarkMode // 是否暗黑模式
+dUtils.width // 屏幕宽度
+dUtils.height // 屏幕高度
+dUtils.pixelRatio // 像素密度
+dUtils.statusBarHeight // 顶部状态栏高度
+dUtils.bottomBarHeight // 底部安全区域高度
+dUtils.isDebug // 是否是调试模式
+dUtils.isProfile // 是否是性能模式
+dUtils.isRelease // 是否是正式模式
+dUtils.isIOS // 是否iOS平台
+dUtils.isAndroid // 是否Android平台
+dUtils.isMacOS // 是否MacOS平台
+dUtils.isWindows // 是否Windows平台
+dUtils.isPlatformDarkMode // 是否暗黑模式
 
 ```
 
 * 扩展(Extension)
-
-
