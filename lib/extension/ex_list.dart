@@ -29,5 +29,5 @@ extension DExList<E> on List<E> {
   }
 
   /// 转换为jsonString,失败为"[]"
-  String get dToJsonStr => DUtils.jsonEncode(this, defValue: '[]') ?? '[]';
+  String get dToJsonStr => dUtils.jsonEncode(this, defValue: '[]') ?? '[]';
 }
