@@ -23,7 +23,7 @@ extension DExString on String {
 
   /// md5加密
   String get dToMD5 {
-    return MD5Util.hash(this);
+    return DMd5Util.hash(this);
   }
 
   /// 转为int
@@ -74,9 +74,9 @@ extension DExString on String {
     return sb.toString();
   }
 
-  /// 移除所有空格
+  /// 移除字符串中的所有空白字符(空格、制表符、换行等),不受位置影响
   String get dTrimAll {
-    return replaceAll(RegExp(r"\s+\b|\b\s"), "");
+    return replaceAll(RegExp(r'\s'), '');
   }
 
   /// 正则判断
@@ -118,7 +118,7 @@ extension DExString on String {
   }
 
   /// jsonString转换为对象
-  dynamic get dToJson => DUtils.jsonDecode(this);
+  dynamic get dToJson => dUtils.jsonDecode(this);
 
   /// 转化成DateTime
   DateTime? get dToDateTime => DateTime.tryParse(this);

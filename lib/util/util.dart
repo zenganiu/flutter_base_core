@@ -3,5 +3,5 @@ import 'package:flutter_base_core/util/property.dart';
 
 class _InnerUtil with DMethod, DProperty {}
 
-// ignore: non_constant_identifier_names
-final DUtils = _InnerUtil();
+/// 全局工具实例,聚合 [DMethod] 与 [DProperty]
+final dUtils = _InnerUtil();
