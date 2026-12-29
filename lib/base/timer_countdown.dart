@@ -10,6 +10,9 @@ class DTimerCountdown {
   /// Timer是否启动.
   bool _isActive = false;
 
+  /// 计时代次,使停止前未完成的尾部延时回调失效
+  int _generation = 0;
+
   /// Timer间隔 单位毫秒，默认1000毫秒(1秒).
   int _interval;
 
@@ -58,16 +61,19 @@ class DTimerCountdown {
     setTotalTime(totalTime * 1000);
   }
 
+  /// 停止倒计时,保留剩余时间,可通过[startCountDown]继续
   void stop() {
-    if (_isActive) {
-      _mTimer?.cancel();
-    }
+    _generation++;
+    _mTimer?.cancel();
+    _mTimer = null;
+    _isActive = false;
   }
 
   /// 启动倒计时Timer.
   void startCountDown() {
     if (_isActive || _interval <= 0 || _totalTime <= 0) return;
     _isActive = true;
+    final generation = _generation;
     Duration duration = Duration(milliseconds: _interval);
     _doCallback(_totalTime);
     _mTimer = Timer.periodic(duration, (Timer timer) {
@@ -81,6 +87,7 @@ class DTimerCountdown {
       } else {
         timer.cancel();
         Future.delayed(Duration(milliseconds: time), () {
+          if (generation != _generation) return;
           _totalTime = 0;
           _doCallback(0);
           cancel();
@@ -104,6 +111,7 @@ class DTimerCountdown {
 
   /// 取消计时器.
   void cancel() {
+    _generation++;
     _mTimer?.cancel();
     _mTimer = null;
     _isActive = false;

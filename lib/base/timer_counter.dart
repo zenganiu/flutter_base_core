@@ -37,11 +37,11 @@ class DTimerCounter {
     });
   }
 
-  /// 暂停
+  /// 暂停,保留当前计数,可通过[startCounter]继续计时
   void stop() {
-    if (_isActive) {
-      _mTimer?.cancel();
-    }
+    _mTimer?.cancel();
+    _mTimer = null;
+    _isActive = false;
   }
 
   /// 重置

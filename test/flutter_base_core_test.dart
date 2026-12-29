@@ -49,6 +49,56 @@ void main() {
       expect(DateTime(2000, 1, 1, 01, 02, 13).dFormat(pattern: 'mm:ss'), '02:13');
     });
 
+    testWidgets('DTimerCounter stop后可重新启动', (tester) async {
+      final counts = <int>[];
+      final timer = DTimerCounter(interval: 1000);
+      timer.setOnTimerCounterCallback(counts.add);
+
+      timer.startCounter();
+      expect(counts, [0]);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(counts, [0, 1]);
+
+      timer.stop();
+      expect(timer.isActive, false);
+
+      // 停止后再启动,应从原计数继续
+      timer.startCounter();
+      expect(counts, [0, 1, 1]);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(counts, [0, 1, 1, 2]);
+
+      timer.cancel();
+    });
+
+    testWidgets('DTimerCountdown stop后可继续倒计时', (tester) async {
+      final times = <int>[];
+      final timer = DTimerCountdown(interval: 1000, totalTime: 3000);
+      timer.setOnTimerCountdownCallback(times.add);
+
+      timer.startCountDown();
+      expect(times, [3000]);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(times, [3000, 2000]);
+
+      timer.stop();
+      expect(timer.isActive, false);
+
+      // 继续倒计时,保留剩余时间2000
+      timer.startCountDown();
+      expect(times, [3000, 2000, 2000]);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(times, [3000, 2000, 2000, 1000]);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(times, [3000, 2000, 2000, 1000, 0]);
+      expect(timer.isActive, false);
+    });
+
     test('ExColor', () {
       expect(const Color(0xffffffff).dToHex, '#ffffff');
     });
